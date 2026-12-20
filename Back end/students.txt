@@ -1,0 +1,14 @@
+# ID|Name|Gender|Marks|Year|Dept|PrefType|PartnerID|AssignedRoom
+1001|Bilal Ahmed|M|88|1|CS|2|1006|101
+1002|Umair Ali|M|88|2|AI|3|-1|101
+1003|Usman Tariq|M|82|1|CS|4|-1|103
+1004|Zain Malik|M|85|1|AI|4|1005|103
+1005|Tariq Masood|M|84|3|QS|4|1004|103
+1006|Tariq Jameel|M|83|2|QS|3|-1|-1
+1008|Umar Balooch|M|84|2|SE|3|-1|-1
+1009|Taqi Usmani|M|95|4|QS|2|-1|102
+2001|Humna Sohail|F|90|1|CS|4|2005|201
+2002|Rumsha Junaid|F|81|1|SE|4|2001|201
+2003|Marium Nawas|F|100|3|CS|2|-1|-1
+2004|Zainab Ubaid|F|85|1|SE|3|2001|-1
+2005|Zoya Zahid|F|89|1|AI|4|2004|-1
