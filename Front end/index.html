@@ -3,234 +3,205 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P16 — Hostel Room Allocation System (Twist T2)</title>
+  <title>P16: Hostel Room Allocation System</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- 1. TOP HEADER BAR -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-accent"></div>
-      <div>
-        <h1>Hostel Room Allocation <span class="badge-p16">P16</span></h1>
-        <p class="subtitle">PSPF Final Project • Procedural C++ Backend • <strong>Twist T2: Mutual Priority</strong></p>
+  <div class="page">
+    <!-- Project heading and simple controls -->
+    <header class="header">
+      <h1>P16: Hostel Room Allocation System</h1>
+      <p>
+        Semester 1 PSPF Project (Tier 2). The procedural C++ program
+        (<code>Back end/hostel.cpp</code>) allocates rooms and exports
+        <code>data.json</code>. This page simply reads and displays that report.
+      </p>
+      <div class="controls">
+        <button id="btnReload" type="button">Reload data.json</button>
+        <label class="file-label">
+          Choose JSON file manually:
+          <input id="fileInput" type="file" accept=".json" />
+        </label>
+        <button id="btnPrint" type="button">Print Report</button>
       </div>
-    </div>
-    <div class="topbar-actions">
-      <span id="dataSourceBadge" class="status-pill">Loading...</span>
-      <button id="btnRefresh" class="btn btn-outline-light">↻ Refresh Data</button>
-      <button id="btnPrint" class="btn btn-teal">⎙ Print Report</button>
-    </div>
-  </header>
+      <p id="statusMsg" class="status">Loading data.json...</p>
+    </header>
 
-  <main class="container">
-    <!-- 2. SUMMARY KPI CARDS -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <span class="kpi-label">Total Students</span>
-        <strong id="kpiStudents" class="kpi-value">0</strong>
-        <span id="kpiIneligible" class="kpi-sub">0 ineligible (≤ 80 marks)</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Assigned to Rooms</span>
-        <strong id="kpiAssigned" class="kpi-value text-teal">0</strong>
-        <span id="kpiWaiting" class="kpi-sub">0 waiting (-1)</span>
-      </div>
-      <div class="kpi-card">
-        <span class="kpi-label">Total Rooms &amp; Beds</span>
-        <strong id="kpiBeds" class="kpi-value">0 / 0</strong>
-        <span id="kpiRooms" class="kpi-sub">0 rooms loaded</span>
-      </div>
-      <div class="kpi-card kpi-amber">
-        <span class="kpi-label">Twist T2 Mutual Pairs</span>
-        <strong id="kpiMutual" class="kpi-value text-amber">0</strong>
-        <span class="kpi-sub">A ↔ B priority active</span>
-      </div>
+    <!-- Shown when data.json is missing or invalid -->
+    <section id="errorBox" class="error-box" hidden>
+      <h2>Could not load allocation report</h2>
+      <p id="errorText"></p>
+      <p class="small">
+        To generate the report, compile and run <code>Back end/hostel.cpp</code>,
+        run option <strong>1 (Run allocation)</strong>, then option
+        <strong>0 (Save and exit)</strong>. If you opened this HTML file directly
+        without a local server, use the <strong>Choose JSON file manually</strong>
+        button above to select <code>Front end/data.json</code>.
+      </p>
     </section>
 
-    <!-- 3. NAVIGATION TABS -->
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="dashboard">Dashboard</button>
-      <button class="tab" data-tab="floorplan">Floor Plan</button>
-      <button class="tab" data-tab="students">Students</button>
-      <button class="tab" data-tab="allocate">Allocate &amp; Swap</button>
-    </nav>
+    <!-- Main report content (hidden until a valid JSON report loads) -->
+    <main id="reportContent" hidden>
+      <!-- Simple project overview -->
+      <section class="section">
+        <h2>System Overview</h2>
+        <p>
+          <strong>Ranking score:</strong> 50% CGPA + 25% Distance + 25% Need Level.<br />
+          <strong>Allocation passes:</strong> Pass 1 places valid mutual roommate pairs (T2).
+          Pass 2 places remaining students by score. Students without a room go to the waiting list.<br />
+          <strong>Rules:</strong> T1 same academic year, T2 mutual requests,
+          T3 department-based floors, T4 conflict list, plus same gender per room.
+        </p>
+      </section>
 
-    <!-- TAB 1: DASHBOARD -->
-    <section id="tab-dashboard" class="tab-panel active">
-      <div class="panel-grid">
-        <div class="card">
-          <h2>Hostel Occupancy Overview</h2>
-          <p class="muted">Live breakdown by floor (matches <code>rooms.txt</code> &amp; <code>Room</code> struct).</p>
-          <div id="floorStats" class="floor-stats"></div>
+      <!-- Statistics -->
+      <section class="section">
+        <h2>Allocation Statistics</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Total Students</span>
+            <strong id="statTotalStudents">0</strong>
+          </div>
+          <div class="stat-box stat-allocated">
+            <span class="stat-label">Allocated</span>
+            <strong id="statAllocated">0</strong>
+          </div>
+          <div class="stat-box stat-waiting">
+            <span class="stat-label">Waiting List</span>
+            <strong id="statWaiting">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Left Hostel</span>
+            <strong id="statLeft">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Beds Used</span>
+            <strong id="statBeds">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Rooms</span>
+            <strong id="statRooms">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Valid Mutual Pairs (T2)</span>
+            <strong id="statPairs">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Conflicts (T4)</span>
+            <strong id="statConflicts">0</strong>
+          </div>
         </div>
-        <div class="card">
-          <h2>Active Twist T2 Mutual Pairs</h2>
-          <p class="muted">Both students requested each other and have marks &gt; 80.</p>
-          <div id="mutualList" class="mutual-list"></div>
-        </div>
-      </div>
-      <div class="card mt-16">
-        <h2>Activity Log</h2>
-        <p class="muted">Every allocation, swap, and validation result appears here.</p>
-        <ul id="activityLog" class="activity-log"></ul>
-      </div>
-    </section>
+        <p id="allocStateNote" class="small"></p>
+      </section>
 
-    <!-- TAB 2: FLOOR PLAN -->
-    <section id="tab-floorplan" class="tab-panel">
-      <div class="toolbar">
-        <div class="filter-group">
-          <button class="chip active" data-floor="all">All Floors</button>
-          <button class="chip" data-floor="1">Floor 1 (Boys)</button>
-          <button class="chip" data-floor="2">Floor 2 (Girls)</button>
-        </div>
-        <div class="legend">
-          <span><i class="dot dot-teal"></i> Available</span>
-          <span><i class="dot dot-red"></i> Full</span>
-          <span><i class="dot dot-gray"></i> Empty bed (-1)</span>
-        </div>
-      </div>
-      <div id="floorPlanGrid" class="room-grid"></div>
-    </section>
+      <!-- Simple visual floor plan grouped by floor -->
+      <section class="section">
+        <h2>Hostel Floor Plan</h2>
+        <p class="legend">
+          <span class="legend-item"><span class="legend-box legend-occupied"></span> Occupied bed</span>
+          <span class="legend-item"><span class="legend-box legend-empty"></span> Available bed</span>
+        </p>
+        <div id="floorPlanContainer"></div>
+      </section>
 
-    <!-- TAB 3: STUDENTS -->
-    <section id="tab-students" class="tab-panel">
-      <div class="toolbar">
-        <input id="searchInput" type="text" class="search-input" placeholder="Search by ID, name, or department..." />
-        <div class="toolbar-buttons">
-          <button id="btnToggleMutual" class="btn btn-amber-outline">★ Highlight Mutual Pairs</button>
-          <button id="btnOpenAddStudent" class="btn btn-navy">+ Add Student</button>
-        </div>
-      </div>
-      <div class="card table-wrap">
+      <!-- Room assignments -->
+      <section class="section">
+        <h2>Room Assignments</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Room</th>
+              <th>Floor</th>
+              <th>Reserved Dept (T3)</th>
+              <th>Gender</th>
+              <th>Capacity</th>
+              <th>Occupants</th>
+            </tr>
+          </thead>
+          <tbody id="roomsBody"></tbody>
+        </table>
+      </section>
+
+      <!-- Allocated students -->
+      <section class="section">
+        <h2>Allocated Students</h2>
         <table>
           <thead>
             <tr>
               <th>ID</th>
               <th>Name</th>
               <th>Gender</th>
-              <th>Marks</th>
-              <th>Year / Dept</th>
-              <th>Pref Beds</th>
-              <th>Partner ID</th>
-              <th>Room / Status</th>
-              <th>Action</th>
+              <th>Year</th>
+              <th>Dept</th>
+              <th>CGPA</th>
+              <th>Distance (km)</th>
+              <th>Need</th>
+              <th>Score</th>
+              <th>Room</th>
+              <th>Status</th>
             </tr>
           </thead>
-          <tbody id="studentsTableBody"></tbody>
+          <tbody id="allocatedBody"></tbody>
         </table>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 4: ALLOCATE & SWAP -->
-    <section id="tab-allocate" class="tab-panel">
-      <div class="panel-grid">
-        <div class="card">
-          <h2>Greedy Auto-Allocation (Twist T2)</h2>
-          <p class="muted">
-            <strong>Pass 1</strong> assigns eligible mutual pairs (A ↔ B) together first (+20 bonus).
-            <strong>Pass 2</strong> assigns remaining eligible students (marks &gt; 80) to the highest-scoring room (+10 room type match).
-          </p>
-          <div class="action-stack">
-            <button id="btnAutoAllocate" class="btn btn-teal btn-lg">▶ Auto-Allocate All Unassigned</button>
-            <div class="inline-form">
-              <input id="allocSingleId" type="number" placeholder="Student ID (e.g. 1006)" />
-              <button id="btnAllocateOne" class="btn btn-navy">Allocate One</button>
-            </div>
-            <button id="btnDownloadJson" class="btn btn-outline">↓ Download Updated data.json</button>
-          </div>
-          <div id="allocFeedback" class="feedback"></div>
-        </div>
+      <!-- Waiting list -->
+      <section class="section">
+        <h2>Waiting List</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Gender</th>
+              <th>Year</th>
+              <th>Dept</th>
+              <th>CGPA</th>
+              <th>Distance (km)</th>
+              <th>Need</th>
+              <th>Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="waitingBody"></tbody>
+        </table>
+      </section>
 
-        <div class="card">
-          <h2>Room Swap Validator</h2>
-          <p class="muted">
-            Validates that both students exist, have rooms, and follow the
-            <strong>separate boys/girls room rule</strong>. If any rule breaks, the swap is cancelled cleanly.
-          </p>
-          <div class="swap-form">
-            <label>First Student ID
-              <input id="swapId1" type="number" placeholder="e.g. 1001" />
-            </label>
-            <label>Second Student ID
-              <input id="swapId2" type="number" placeholder="e.g. 1003" />
-            </label>
-            <button id="btnSwapRooms" class="btn btn-navy btn-lg">⇄ Validate &amp; Swap Rooms</button>
-          </div>
-          <div id="swapFeedback" class="feedback"></div>
-        </div>
-      </div>
-    </section>
-  </main>
+      <!-- Left students (shown only if any student has left) -->
+      <section id="leftSection" class="section" hidden>
+        <h2>Students Who Left</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Year</th>
+              <th>Dept</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="leftBody"></tbody>
+        </table>
+      </section>
 
-  <!-- ADD STUDENT MODAL -->
-  <div id="addStudentModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3>Register New Student</h3>
-        <button id="btnCloseAddModal" class="close-btn">&times;</button>
-      </div>
-      <form id="addStudentForm" class="form-grid">
-        <label>Student ID *
-          <input id="fId" type="number" required min="1" placeholder="e.g. 1010" />
-        </label>
-        <label>Full Name *
-          <input id="fName" type="text" required placeholder="e.g. Ahmed Raza" />
-        </label>
-        <label>Gender *
-          <select id="fGender">
-            <option value="M">M (Boys Hostel)</option>
-            <option value="F">F (Girls Hostel)</option>
-          </select>
-        </label>
-        <label>Marks (0–100) *
-          <input id="fMarks" type="number" required min="0" max="100" value="85" />
-        </label>
-        <label>Academic Year
-          <select id="fYear">
-            <option value="1">Year 1</option>
-            <option value="2">Year 2</option>
-            <option value="3">Year 3</option>
-            <option value="4">Year 4</option>
-          </select>
-        </label>
-        <label>Department
-          <input id="fDept" type="text" required value="CS" placeholder="CS, SE, AI..." />
-        </label>
-        <label>Preferred Room Type
-          <select id="fPrefType">
-            <option value="1">1-Bed</option>
-            <option value="2" selected>2-Bed</option>
-            <option value="3">3-Bed</option>
-            <option value="4">4-Bed</option>
-          </select>
-        </label>
-        <label>Preferred Partner ID (-1 for none)
-          <input id="fPartner" type="number" value="-1" />
-        </label>
-        <div class="form-actions">
-          <button type="button" id="btnCancelAdd" class="btn btn-outline">Cancel</button>
-          <button type="submit" class="btn btn-teal">Save Student</button>
-        </div>
-      </form>
-    </div>
+      <!-- Twists summary -->
+      <section class="section">
+        <h2>Special Rules Summary (T2, T3, T4)</h2>
+        <p><strong>Valid Mutual Pairs (T2):</strong> <span id="pairsSummary">None</span></p>
+        <p><strong>Department Floors (T3):</strong> <span id="floorsSummary">None</span></p>
+        <p><strong>Conflict Pairs (T4):</strong> <span id="conflictsSummary">None</span></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p class="small">
+        AI assistance note: Original C++ algorithm and website integration were assisted by AI.
+        See <code>AI_USE_LOG.md</code> in the repository root.
+      </p>
+    </footer>
   </div>
 
-  <!-- ROOM DETAIL MODAL -->
-  <div id="roomModal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="roomModalTitle">Room Details</h3>
-        <button id="btnCloseRoomModal" class="close-btn">&times;</button>
-      </div>
-      <div id="roomModalBody"></div>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="toast hidden"></div>
-
+  <!-- Loads our simple JavaScript file after the HTML elements exist -->
   <script src="app.js"></script>
 </body>
 </html>
