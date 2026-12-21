@@ -3,205 +3,277 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P16: Hostel Room Allocation System</title>
+  <title>P16 — Hostel Room Allocation System</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="page">
-    <!-- Project heading and simple controls -->
-    <header class="header">
-      <h1>P16: Hostel Room Allocation System</h1>
-      <p>
-        Semester 1 PSPF Project (Tier 2). The procedural C++ program
-        (<code>Back end/hostel.cpp</code>) allocates rooms and exports
-        <code>data.json</code>. This page simply reads and displays that report.
-      </p>
-      <div class="controls">
-        <button id="btnReload" type="button">Reload data.json</button>
-        <label class="file-label">
-          Choose JSON file manually:
+  <div class="app-layout">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge">P16</span>
+        <div>
+          <h1 class="brand-title">Hostel Allocation</h1>
+          <p class="brand-sub">PSPF Tier 2 Dashboard</p>
+        </div>
+      </div>
+
+      <!-- Navigation links for each section -->
+      <nav class="nav-list" aria-label="Main Navigation">
+        <button class="nav-btn active" type="button" data-section="dashboard">Dashboard</button>
+        <button class="nav-btn" type="button" data-section="floorplan">Floor Plan</button>
+        <button class="nav-btn" type="button" data-section="rooms">Room Assignments</button>
+        <button class="nav-btn" type="button" data-section="students">Student Records</button>
+        <button class="nav-btn" type="button" data-section="waiting">
+          Waiting List
+          <span id="navWaitingBadge" class="nav-count" hidden>0</span>
+        </button>
+      </nav>
+
+      <!-- Action buttons (kept from previous version) -->
+      <div class="sidebar-actions">
+        <button id="btnReload" class="action-btn action-primary" type="button">Reload data.json</button>
+
+        <!-- Hidden native file input wrapped in a styled label -->
+        <label class="action-btn action-file">
+          Choose JSON File
           <input id="fileInput" type="file" accept=".json" />
         </label>
-        <button id="btnPrint" type="button">Print Report</button>
+
+        <button id="btnPrint" class="action-btn" type="button">Print Report</button>
+
+        <p id="statusMsg" class="status-text">Loading data.json...</p>
       </div>
-      <p id="statusMsg" class="status">Loading data.json...</p>
-    </header>
+    </aside>
 
-    <!-- Shown when data.json is missing or invalid -->
-    <section id="errorBox" class="error-box" hidden>
-      <h2>Could not load allocation report</h2>
-      <p id="errorText"></p>
-      <p class="small">
-        To generate the report, compile and run <code>Back end/hostel.cpp</code>,
-        run option <strong>1 (Run allocation)</strong>, then option
-        <strong>0 (Save and exit)</strong>. If you opened this HTML file directly
-        without a local server, use the <strong>Choose JSON file manually</strong>
-        button above to select <code>Front end/data.json</code>.
-      </p>
-    </section>
+    <!-- Main Content Area -->
+    <main class="main-area">
+      <!-- Shown at the top of the current view -->
+      <header class="page-header">
+        <h2 id="pageTitle">Dashboard</h2>
+        <p id="pageSubtitle" class="page-subtitle">
+          Read-only view of the report exported by <code>Back end/hostel.cpp</code>.
+        </p>
+      </header>
 
-    <!-- Main report content (hidden until a valid JSON report loads) -->
-    <main id="reportContent" hidden>
-      <!-- Simple project overview -->
-      <section class="section">
-        <h2>System Overview</h2>
+      <!-- Shown only when data.json is missing or invalid -->
+      <section id="errorBox" class="error-box" hidden>
+        <h3>Could not load allocation report</h3>
+        <p id="errorText"></p>
+        <p class="hint">
+          Compile and run <code>Back end/hostel.cpp</code>, choose option
+          <strong>1 (Run allocation)</strong>, then option <strong>0 (Save and exit)</strong>
+          to generate <code>Front end/data.json</code>. If you opened this page directly via
+          <code>file://</code>, click <strong>Choose JSON File</strong> in the sidebar.
+        </p>
+      </section>
+
+      <!-- All sections are hidden until a valid JSON report loads -->
+      <div id="reportContent" hidden>
+
+        <!-- 1. DASHBOARD SECTION -->
+        <section id="section-dashboard" class="view-section active">
+          <!-- Main 5 statistics cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Students</span>
+              <strong id="statTotalStudents" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card stat-emerald">
+              <span class="stat-label">Allocated Students</span>
+              <strong id="statAllocated" class="stat-value text-emerald">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Available Beds</span>
+              <strong id="statAvailableBeds" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card stat-amber">
+              <span class="stat-label">Waiting Students</span>
+              <strong id="statWaiting" class="stat-value text-amber">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Rooms</span>
+              <strong id="statRooms" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Occupancy & allocation status card -->
+            <div class="panel">
+              <h3 class="panel-title">Occupancy Summary</h3>
+              <div class="occupancy-row">
+                <span>Beds Used</span>
+                <strong id="statBeds">0 / 0</strong>
+              </div>
+              <div class="progress-track">
+                <div id="occupancyBar" class="progress-fill" style="width: 0%;"></div>
+              </div>
+              <ul class="summary-list">
+                <li><span>Allocation status</span><strong id="allocStateNote">—</strong></li>
+                <li><span>Valid mutual pairs (T2)</span><strong id="statPairs">0</strong></li>
+                <li><span>Conflict pairs (T4)</span><strong id="statConflicts">0</strong></li>
+                <li><span>Students who left</span><strong id="statLeft">0</strong></li>
+              </ul>
+            </div>
+
+            <!-- System overview card -->
+            <div class="panel">
+              <h3 class="panel-title">System Overview</h3>
+              <p class="panel-text">
+                <strong>Ranking score:</strong> 50% CGPA + 25% Distance + 25% Need Level.
+              </p>
+              <p class="panel-text">
+                <strong>Two-pass allocation:</strong> Pass 1 places valid mutual roommate pairs (T2).
+                Pass 2 places remaining students by score. Unplaced students go to the waiting list.
+              </p>
+              <p class="panel-text">
+                <strong>Constraints:</strong> Same gender per room, T1 same academic year,
+                T2 mutual requests priority, T3 department-reserved floors, T4 conflict list.
+              </p>
+            </div>
+          </div>
+
+          <!-- Special rules summary -->
+          <div class="panel">
+            <h3 class="panel-title">Special Rules Summary (T2, T3, T4)</h3>
+            <div class="rules-grid">
+              <div>
+                <span class="rule-label">Valid Mutual Pairs (T2)</span>
+                <p id="pairsSummary" class="rule-value">None</p>
+              </div>
+              <div>
+                <span class="rule-label">Department Floors (T3)</span>
+                <p id="floorsSummary" class="rule-value">None</p>
+              </div>
+              <div>
+                <span class="rule-label">Conflict Pairs (T4)</span>
+                <p id="conflictsSummary" class="rule-value">None</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FLOOR PLAN SECTION -->
+        <section id="section-floorplan" class="view-section">
+          <div class="legend">
+            <span class="legend-item">
+              <span class="legend-dot dot-occupied"></span> Occupied bed
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot dot-empty"></span> Available bed
+            </span>
+          </div>
+          <div id="floorPlanContainer"></div>
+        </section>
+
+        <!-- 3. ROOM ASSIGNMENTS SECTION -->
+        <section id="section-rooms" class="view-section">
+          <div class="panel panel-table">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room</th>
+                    <th>Floor</th>
+                    <th>Reserved Dept</th>
+                    <th>Gender</th>
+                    <th>Occupancy</th>
+                    <th>Occupants</th>
+                  </tr>
+                </thead>
+                <tbody id="roomsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. STUDENT RECORDS SECTION -->
+        <section id="section-students" class="view-section">
+          <div class="panel panel-table">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Year / Dept</th>
+                    <th>CGPA</th>
+                    <th>Distance</th>
+                    <th>Need</th>
+                    <th>Score</th>
+                    <th>Room</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="studentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. WAITING LIST SECTION -->
+        <section id="section-waiting" class="view-section">
+          <div class="panel panel-waiting panel-table">
+            <div class="panel-top">
+              <h3 class="panel-title text-amber">Waiting List Queue</h3>
+              <p class="panel-subtext">
+                Students listed here could not be placed due to capacity or room rules.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Year / Dept</th>
+                    <th>CGPA</th>
+                    <th>Distance</th>
+                    <th>Need</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="waitingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Shown only when at least one student has left -->
+          <div id="leftSection" class="panel panel-table" hidden>
+            <div class="panel-top">
+              <h3 class="panel-title">Students Who Left</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Year / Dept</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="leftBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <footer class="footer">
         <p>
-          <strong>Ranking score:</strong> 50% CGPA + 25% Distance + 25% Need Level.<br />
-          <strong>Allocation passes:</strong> Pass 1 places valid mutual roommate pairs (T2).
-          Pass 2 places remaining students by score. Students without a room go to the waiting list.<br />
-          <strong>Rules:</strong> T1 same academic year, T2 mutual requests,
-          T3 department-based floors, T4 conflict list, plus same gender per room.
+          P16 Hostel Room Allocation System — C++ Backend + JSON Report Viewer (Tier 2).
+          AI assistance documented in <code>AI_USE_LOG.md</code>.
         </p>
-      </section>
-
-      <!-- Statistics -->
-      <section class="section">
-        <h2>Allocation Statistics</h2>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <span class="stat-label">Total Students</span>
-            <strong id="statTotalStudents">0</strong>
-          </div>
-          <div class="stat-box stat-allocated">
-            <span class="stat-label">Allocated</span>
-            <strong id="statAllocated">0</strong>
-          </div>
-          <div class="stat-box stat-waiting">
-            <span class="stat-label">Waiting List</span>
-            <strong id="statWaiting">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Left Hostel</span>
-            <strong id="statLeft">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Beds Used</span>
-            <strong id="statBeds">0 / 0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Rooms</span>
-            <strong id="statRooms">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Valid Mutual Pairs (T2)</span>
-            <strong id="statPairs">0</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Conflicts (T4)</span>
-            <strong id="statConflicts">0</strong>
-          </div>
-        </div>
-        <p id="allocStateNote" class="small"></p>
-      </section>
-
-      <!-- Simple visual floor plan grouped by floor -->
-      <section class="section">
-        <h2>Hostel Floor Plan</h2>
-        <p class="legend">
-          <span class="legend-item"><span class="legend-box legend-occupied"></span> Occupied bed</span>
-          <span class="legend-item"><span class="legend-box legend-empty"></span> Available bed</span>
-        </p>
-        <div id="floorPlanContainer"></div>
-      </section>
-
-      <!-- Room assignments -->
-      <section class="section">
-        <h2>Room Assignments</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Room</th>
-              <th>Floor</th>
-              <th>Reserved Dept (T3)</th>
-              <th>Gender</th>
-              <th>Capacity</th>
-              <th>Occupants</th>
-            </tr>
-          </thead>
-          <tbody id="roomsBody"></tbody>
-        </table>
-      </section>
-
-      <!-- Allocated students -->
-      <section class="section">
-        <h2>Allocated Students</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Gender</th>
-              <th>Year</th>
-              <th>Dept</th>
-              <th>CGPA</th>
-              <th>Distance (km)</th>
-              <th>Need</th>
-              <th>Score</th>
-              <th>Room</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="allocatedBody"></tbody>
-        </table>
-      </section>
-
-      <!-- Waiting list -->
-      <section class="section">
-        <h2>Waiting List</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Gender</th>
-              <th>Year</th>
-              <th>Dept</th>
-              <th>CGPA</th>
-              <th>Distance (km)</th>
-              <th>Need</th>
-              <th>Score</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="waitingBody"></tbody>
-        </table>
-      </section>
-
-      <!-- Left students (shown only if any student has left) -->
-      <section id="leftSection" class="section" hidden>
-        <h2>Students Who Left</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Year</th>
-              <th>Dept</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="leftBody"></tbody>
-        </table>
-      </section>
-
-      <!-- Twists summary -->
-      <section class="section">
-        <h2>Special Rules Summary (T2, T3, T4)</h2>
-        <p><strong>Valid Mutual Pairs (T2):</strong> <span id="pairsSummary">None</span></p>
-        <p><strong>Department Floors (T3):</strong> <span id="floorsSummary">None</span></p>
-        <p><strong>Conflict Pairs (T4):</strong> <span id="conflictsSummary">None</span></p>
-      </section>
+      </footer>
     </main>
-
-    <footer class="footer">
-      <p class="small">
-        AI assistance note: Original C++ algorithm and website integration were assisted by AI.
-        See <code>AI_USE_LOG.md</code> in the repository root.
-      </p>
-    </footer>
   </div>
 
-  <!-- Loads our simple JavaScript file after the HTML elements exist -->
+  <!-- Load JavaScript after the HTML elements exist -->
   <script src="app.js"></script>
 </body>
 </html>

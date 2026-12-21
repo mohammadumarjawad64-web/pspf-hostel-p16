@@ -27,5 +27,13 @@ This log documents how AI tools were used in this project for academic integrity
   - Added procedural `checkMoveIntoRoom()` and `swapRooms()` (plus menu option `6. Swap two students' rooms`) to `Back end/hostel.cpp` without modifying the core allocation algorithm. Validates existence, allocation status, capacity, reserved department floor (T3), gender, same year (T1), and conflicts (T4) in both directions before mutating any state, and re-exports `Front end/data.json` on success.
   - Added a plain visual floor plan section (`renderFloorPlan()`) grouped by floor in `Front end/index.html`, `Front end/style.css`, and `Front end/app.js` using the existing `data.json` report, with beginner-friendly JavaScript comments.
 
+### 4. Dashboard Redesign (Navy & Emerald Theme)
+- **Tool/Assistance:** AI coding assistant (Antigravity).
+- **Date:** 2026-12-21
+- **What was done:**
+  - Redesigned `Front end/index.html`, `Front end/style.css`, and `Front end/app.js` with a clean deep-navy/charcoal theme and emerald green accents using plain HTML, CSS, and beginner-friendly JavaScript (no frameworks or new dependencies).
+  - Added sidebar navigation separating **Dashboard**, **Floor Plan**, **Room Assignments**, **Student Records**, and **Waiting List** while preserving `data.json` loading, Reload, manual JSON file selection, print support, and error handling.
+  - Kept `Back end/hostel.cpp` and `Front end/data.json` unchanged.
+
 ## Verification
 All final code, rules, and test results are documented and kept strictly within **Tier 2** (C++ exports a JSON file, and the static webpage reads and displays it — no HTTP server or API endpoints in C++).
