@@ -1,0 +1,126 @@
+{
+  "title": "P16 - Hostel Room Allocation System",
+  "allocated": true,
+  "weights": { "cgpa": 0.5, "distance": 0.25, "need": 0.25 },
+  "stats": {
+    "totalStudents": 13,
+    "allocatedCount": 12,
+    "waitingCount": 1,
+    "leftCount": 0,
+    "totalRooms": 9,
+    "totalBeds": 18,
+    "usedBeds": 12,
+    "mutualPairs": 1,
+    "conflictCount": 2
+  },
+  "floors": [
+    { "floor": 1, "department": "CS" },
+    { "floor": 2, "department": "EE" },
+    { "floor": 3, "department": "ME" }
+  ],
+  "conflicts": [
+    { "idA": 11, "idB": 12 },
+    { "idA": 10, "idB": 13 }
+  ],
+  "mutualPairs": [
+    { "idA": 1, "nameA": "Ali Raza", "idB": 2, "nameB": "Hamza Khan", "sameRoom": true, "roomNo": 101 }
+  ],
+  "rooms": [
+    {
+      "roomNo": 101,
+      "floor": 1,
+      "department": "CS",
+      "capacity": 3,
+      "count": 2,
+      "gender": "M",
+      "occupants": [{ "id": 1, "name": "Ali Raza", "year": 2, "dept": "CS", "gender": "M", "score": 70.0 }, { "id": 2, "name": "Hamza Khan", "year": 2, "dept": "CS", "gender": "M", "score": 67.1 }]
+    },
+    {
+      "roomNo": 102,
+      "floor": 1,
+      "department": "CS",
+      "capacity": 1,
+      "count": 1,
+      "gender": "F",
+      "occupants": [{ "id": 3, "name": "Sara Malik", "year": 1, "dept": "CS", "gender": "F", "score": 96.0 }]
+    },
+    {
+      "roomNo": 103,
+      "floor": 1,
+      "department": "CS",
+      "capacity": 3,
+      "count": 2,
+      "gender": "F",
+      "occupants": [{ "id": 4, "name": "Ayesha Noor", "year": 1, "dept": "CS", "gender": "F", "score": 63.3 }, { "id": 5, "name": "Fatima Zahra", "year": 1, "dept": "CS", "gender": "F", "score": 83.1 }]
+    },
+    {
+      "roomNo": 201,
+      "floor": 2,
+      "department": "EE",
+      "capacity": 3,
+      "count": 2,
+      "gender": "M",
+      "occupants": [{ "id": 6, "name": "Bilal Ahmed", "year": 3, "dept": "EE", "gender": "M", "score": 43.8 }, { "id": 9, "name": "Zain Ali", "year": 3, "dept": "EE", "gender": "M", "score": 57.9 }]
+    },
+    {
+      "roomNo": 202,
+      "floor": 2,
+      "department": "EE",
+      "capacity": 1,
+      "count": 1,
+      "gender": "M",
+      "occupants": [{ "id": 8, "name": "Usman Tariq", "year": 2, "dept": "EE", "gender": "M", "score": 83.2 }]
+    },
+    {
+      "roomNo": 203,
+      "floor": 2,
+      "department": "EE",
+      "capacity": 2,
+      "count": 1,
+      "gender": "F",
+      "occupants": [{ "id": 7, "name": "Mariam Iqbal", "year": 3, "dept": "EE", "gender": "F", "score": 58.1 }]
+    },
+    {
+      "roomNo": 301,
+      "floor": 3,
+      "department": "ME",
+      "capacity": 1,
+      "count": 1,
+      "gender": "F",
+      "occupants": [{ "id": 12, "name": "Noor Fatima", "year": 1, "dept": "ME", "gender": "F", "score": 86.2 }]
+    },
+    {
+      "roomNo": 302,
+      "floor": 3,
+      "department": "ME",
+      "capacity": 3,
+      "count": 1,
+      "gender": "M",
+      "occupants": [{ "id": 13, "name": "Omar Farooq", "year": 2, "dept": "ME", "gender": "M", "score": 49.7 }]
+    },
+    {
+      "roomNo": 303,
+      "floor": 3,
+      "department": "ME",
+      "capacity": 1,
+      "count": 1,
+      "gender": "M",
+      "occupants": [{ "id": 10, "name": "Hassan Javed", "year": 2, "dept": "ME", "gender": "M", "score": 61.4 }]
+    }
+  ],
+  "students": [
+    { "id": 1, "name": "Ali Raza", "gender": "M", "cgpa": 3.80, "distanceKm": 450, "needLevel": 2, "prefId": 2, "year": 2, "dept": "CS", "score": 70.0, "roomNo": 101, "status": "ALLOCATED" },
+    { "id": 2, "name": "Hamza Khan", "gender": "M", "cgpa": 3.50, "distanceKm": 120, "needLevel": 4, "prefId": 1, "year": 2, "dept": "CS", "score": 67.1, "roomNo": 101, "status": "ALLOCATED" },
+    { "id": 3, "name": "Sara Malik", "gender": "F", "cgpa": 3.90, "distanceKm": 800, "needLevel": 5, "prefId": 4, "year": 1, "dept": "CS", "score": 96.0, "roomNo": 102, "status": "ALLOCATED" },
+    { "id": 4, "name": "Ayesha Noor", "gender": "F", "cgpa": 3.20, "distanceKm": 300, "needLevel": 3, "prefId": 5, "year": 1, "dept": "CS", "score": 63.3, "roomNo": 103, "status": "ALLOCATED" },
+    { "id": 5, "name": "Fatima Zahra", "gender": "F", "cgpa": 3.60, "distanceKm": 650, "needLevel": 4, "prefId": 0, "year": 1, "dept": "CS", "score": 83.1, "roomNo": 103, "status": "ALLOCATED" },
+    { "id": 6, "name": "Bilal Ahmed", "gender": "M", "cgpa": 2.90, "distanceKm": 90, "needLevel": 1, "prefId": 7, "year": 3, "dept": "EE", "score": 43.8, "roomNo": 201, "status": "ALLOCATED" },
+    { "id": 7, "name": "Mariam Iqbal", "gender": "F", "cgpa": 3.40, "distanceKm": 200, "needLevel": 2, "prefId": 6, "year": 3, "dept": "EE", "score": 58.1, "roomNo": 203, "status": "ALLOCATED" },
+    { "id": 8, "name": "Usman Tariq", "gender": "M", "cgpa": 3.10, "distanceKm": 700, "needLevel": 5, "prefId": 9, "year": 2, "dept": "EE", "score": 83.2, "roomNo": 202, "status": "ALLOCATED" },
+    { "id": 9, "name": "Zain Ali", "gender": "M", "cgpa": 3.70, "distanceKm": 60, "needLevel": 2, "prefId": 8, "year": 3, "dept": "EE", "score": 57.9, "roomNo": 201, "status": "ALLOCATED" },
+    { "id": 10, "name": "Hassan Javed", "gender": "M", "cgpa": 2.60, "distanceKm": 500, "needLevel": 3, "prefId": 0, "year": 2, "dept": "ME", "score": 61.4, "roomNo": 303, "status": "ALLOCATED" },
+    { "id": 11, "name": "Hira Aslam", "gender": "F", "cgpa": 3.00, "distanceKm": 150, "needLevel": 1, "prefId": 12, "year": 1, "dept": "ME", "score": 46.7, "roomNo": -1, "status": "WAITING" },
+    { "id": 12, "name": "Noor Fatima", "gender": "F", "cgpa": 3.30, "distanceKm": 900, "needLevel": 4, "prefId": 11, "year": 1, "dept": "ME", "score": 86.2, "roomNo": 301, "status": "ALLOCATED" },
+    { "id": 13, "name": "Omar Farooq", "gender": "M", "cgpa": 2.40, "distanceKm": 350, "needLevel": 2, "prefId": 10, "year": 2, "dept": "ME", "score": 49.7, "roomNo": 302, "status": "ALLOCATED" }
+  ]
+}
