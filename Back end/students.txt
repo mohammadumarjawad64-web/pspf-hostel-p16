@@ -11,6 +11,3 @@
 11|Hira Aslam|F|3.00|150|1|12|1|ME
 12|Noor Fatima|F|3.30|900|4|11|1|ME
 13|Omar Farooq|M|2.40|350|2|10|2|ME
-14|Test Invalid|M|5.20|100|3|0|1|CS
-15|Test Gender|X|3.00|100|3|0|1|CS
-16|Test Year|M|3.00|100|3|0|9|CS
